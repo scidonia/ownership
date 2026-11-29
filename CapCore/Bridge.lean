@@ -58,5 +58,33 @@ theorem new_matches_initial_inv (a : AllocId) (n D root : Nat) (hD : 0 < D)
   ⟨new_matches_initial a n D root hD rootId disposalId hroot,
    Reconstruction.State.initial_inv a n D hD rootId disposalId⟩
 
+
+/-- The frontier correspondence depends only on the forest, denominator and
+length, so any state update that leaves those fields fixed preserves it. -/
+theorem Matches.of_fields {c : Ctx} {s s' : Reconstruction.State}
+    (hm : Matches c s) (hD : s'.D = s.D) (hlen : s'.len = s.len)
+    (hf : s'.forest = s.forest) : Matches c s' := by
+  simpa [Matches, hD, hlen, hf] using hm
+
+/-- A successful reconstruction-state write changes only the heap, so the
+abstract frontier correspondence is preserved. -/
+theorem Matches.write {c : Ctx} {s s' : Reconstruction.State}
+    {id : CapId} {off : Nat} {v : UInt8}
+    (hm : Matches c s) (hw : s.write id off v = some s') : Matches c s' := by
+  unfold Reconstruction.State.write at hw
+  split at hw
+  · simp at hw
+  · rename_i leaf hfind
+    split at hw
+    · rename_i hguard
+      cases hheap : s.heap.write? s.alloc off v with
+      | none => simp [hheap] at hw
+      | some h' =>
+          simp only [hheap, Option.some.injEq] at hw
+          subst s'
+          exact Matches.of_fields hm rfl rfl rfl
+    · simp at hw
+
+
 end CapCore
 
