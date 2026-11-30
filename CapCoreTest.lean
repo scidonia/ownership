@@ -148,3 +148,14 @@ example : Matches (Ctx.new 2 4 0 (by decide))
 
 example : (Cap.Reconstruction.State.initial (⟨0⟩ : Cap.AllocId) 4 2 (by decide) ⟨0⟩ ⟨1⟩).Inv :=
   (new_matches_initial_inv (⟨0⟩ : Cap.AllocId) 4 2 0 (by decide) ⟨0⟩ ⟨1⟩ rfl).2
+
+-- Abstract acceptance produces a successful state write from allocation.
+example : ∃ s', (Cap.Reconstruction.State.initial (⟨0⟩ : Cap.AllocId) 4 2
+      (by decide) ⟨0⟩ ⟨1⟩).write ⟨0⟩ 1 0 = some s' := by
+  have hst : (Cap.Reconstruction.State.initial (⟨0⟩ : Cap.AllocId) 4 2
+      (by decide) ⟨0⟩ ⟨1⟩).Storage :=
+    Cap.Reconstruction.State.initial_storage (⟨0⟩ : Cap.AllocId) 4 2 (by decide) ⟨0⟩ ⟨1⟩
+  obtain ⟨s', hw, -⟩ := write_exists (id := 0) (off := 1) (v := 0)
+    (new_matches_initial (⟨0⟩ : Cap.AllocId) 4 2 0 (by decide) ⟨0⟩ ⟨1⟩ rfl)
+    (by decide) hst
+  exact ⟨s', hw⟩
